@@ -14,7 +14,7 @@ if (hasReleaseKeystore) {
 
 android {
     namespace = "com.garagelog.app.garage_log"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 35
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
