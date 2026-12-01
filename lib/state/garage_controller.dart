@@ -63,11 +63,7 @@ class GarageController extends ChangeNotifier {
   AppLanguage get language => _language;
   AppCurrency get currency => _currency;
   bool get isProUnlocked => _isProUnlocked;
-  AppStrings get strings => AppStrings(
-        _language,
-        _currency,
-        usdRateIdr: _masterProfile.usdRateIdr,
-      );
+  AppStrings get strings => AppStrings(_language, _currency);
 
   bool get canAddMoreVehicles => _isProUnlocked || _vehicles.isEmpty;
   bool get canAddMoreInventory =>
@@ -932,26 +928,72 @@ class GarageController extends ChangeNotifier {
     String vehicleId, {
     DateTime? now,
   }) {
+    final summary = computeSpendSummary(vehicleId, now: now);
+    return (
+      total: summary.monthTotal,
+      fuel: summary.monthFuel,
+      service: summary.monthService,
+    );
+  }
+
+  ({
+    double monthFuel,
+    int monthFuelCount,
+    double monthService,
+    int monthServiceCount,
+    double monthTotal,
+    double allTimeFuel,
+    int allTimeFuelCount,
+    double allTimeService,
+    int allTimeServiceCount,
+    double allTimeTotal,
+  }) computeSpendSummary(
+    String vehicleId, {
+    DateTime? now,
+  }) {
     final ref = now ?? DateTime.now();
-    double fuel = 0;
+    double monthFuel = 0;
+    int monthFuelCount = 0;
+    double allTimeFuel = 0;
+    int allTimeFuelCount = 0;
+
     for (final f in _fuelEntries) {
-      if (f.vehicleId == vehicleId &&
-          f.date.year == ref.year &&
-          f.date.month == ref.month) {
-        fuel += f.totalCost;
+      if (f.vehicleId != vehicleId) continue;
+      allTimeFuel += f.totalCost;
+      allTimeFuelCount++;
+      if (f.date.year == ref.year && f.date.month == ref.month) {
+        monthFuel += f.totalCost;
+        monthFuelCount++;
       }
     }
 
-    double service = 0;
+    double monthService = 0;
+    int monthServiceCount = 0;
+    double allTimeService = 0;
+    int allTimeServiceCount = 0;
+
     for (final s in _serviceEntries) {
-      if (s.vehicleId == vehicleId &&
-          s.date.year == ref.year &&
-          s.date.month == ref.month) {
-        service += s.cost;
+      if (s.vehicleId != vehicleId) continue;
+      allTimeService += s.cost;
+      allTimeServiceCount++;
+      if (s.date.year == ref.year && s.date.month == ref.month) {
+        monthService += s.cost;
+        monthServiceCount++;
       }
     }
 
-    return (total: fuel + service, fuel: fuel, service: service);
+    return (
+      monthFuel: monthFuel,
+      monthFuelCount: monthFuelCount,
+      monthService: monthService,
+      monthServiceCount: monthServiceCount,
+      monthTotal: monthFuel + monthService,
+      allTimeFuel: allTimeFuel,
+      allTimeFuelCount: allTimeFuelCount,
+      allTimeService: allTimeService,
+      allTimeServiceCount: allTimeServiceCount,
+      allTimeTotal: allTimeFuel + allTimeService,
+    );
   }
 
   /// Returns known sparepart brands (user's past brands first, then popular presets).

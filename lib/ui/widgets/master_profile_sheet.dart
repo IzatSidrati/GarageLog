@@ -29,7 +29,6 @@ class _MasterProfileSheet extends StatefulWidget {
 class _MasterProfileSheetState extends State<_MasterProfileSheet> {
   late final TextEditingController _garageNameCtrl;
   late final TextEditingController _workshopCtrl;
-  late final TextEditingController _usdRateCtrl;
   late final TextEditingController _oilKmCtrl;
   late final TextEditingController _oilMoCtrl;
   late final TextEditingController _routineKmCtrl;
@@ -60,7 +59,6 @@ class _MasterProfileSheetState extends State<_MasterProfileSheet> {
     final p = widget.controller.masterProfile;
     _garageNameCtrl = TextEditingController(text: p.garageName);
     _workshopCtrl = TextEditingController(text: p.defaultWorkshop);
-    _usdRateCtrl = TextEditingController(text: p.usdRateIdr.round().toString());
     _defaultFuel = p.defaultFuelType;
     _oilKmCtrl = TextEditingController(text: p.oilIntervalKm.toString());
     _oilMoCtrl = TextEditingController(text: p.oilIntervalMonths.toString());
@@ -77,7 +75,6 @@ class _MasterProfileSheetState extends State<_MasterProfileSheet> {
   void dispose() {
     _garageNameCtrl.dispose();
     _workshopCtrl.dispose();
-    _usdRateCtrl.dispose();
     _oilKmCtrl.dispose();
     _oilMoCtrl.dispose();
     _routineKmCtrl.dispose();
@@ -118,14 +115,29 @@ class _MasterProfileSheetState extends State<_MasterProfileSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            Text(
-              s.editMasterData,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.editMasterData,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('sheet_close_btn'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  tooltip: s.close,
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 14),
             TextField(
@@ -142,17 +154,6 @@ class _MasterProfileSheetState extends State<_MasterProfileSheet> {
               decoration: InputDecoration(
                 labelText: s.defaultWorkshopLabel,
                 prefixIcon: const Icon(Icons.storefront_outlined, size: 20),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _usdRateCtrl,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: s.exchangeRateLabel,
-                hintText: '16000',
-                prefixIcon:
-                    const Icon(Icons.currency_exchange_rounded, size: 20),
               ),
             ),
             const SizedBox(height: 12),
@@ -270,14 +271,10 @@ class _MasterProfileSheetState extends State<_MasterProfileSheet> {
 
   Future<void> _save() async {
     final current = widget.controller.masterProfile;
-    final parsedRate = double.tryParse(_usdRateCtrl.text.trim());
     await widget.controller.updateMasterProfile(
       current.copyWith(
         garageName: _garageNameCtrl.text.trim(),
         defaultWorkshop: _workshopCtrl.text.trim(),
-        usdRateIdr: (parsedRate != null && parsedRate > 0)
-            ? parsedRate
-            : current.usdRateIdr,
         defaultFuelType: _defaultFuel,
         oilIntervalKm:
             int.tryParse(_oilKmCtrl.text.trim()) ?? current.oilIntervalKm,

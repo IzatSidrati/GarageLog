@@ -83,6 +83,15 @@ Future<void> showAboutPrivacySheet({
                     ],
                   ),
                 ),
+                IconButton(
+                  key: const Key('sheet_close_btn'),
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  tooltip: s.close,
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 16),

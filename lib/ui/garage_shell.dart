@@ -206,14 +206,7 @@ class _GarageShellState extends State<GarageShell> {
                   size: 21,
                 ),
               ),
-              // Quick Currency Toggle (Rp / $)
-              _QuickTogglePill(
-                key: const Key('currency_toggle_button'),
-                label: ctrl.currency == AppCurrency.idr ? 'Rp' : '\$',
-                onTap: ctrl.toggleCurrency,
-                accent: AppColors.sky,
-              ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4),
               // Quick Language Toggle (ID / EN)
               _QuickTogglePill(
                 key: const Key('lang_toggle_button'),

@@ -108,14 +108,29 @@ class _InventoryFormSheetState extends State<_InventoryFormSheet> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                isEdit ? s.editInventoryItem : s.addInventoryItem,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      isEdit ? s.editInventoryItem : s.addInventoryItem,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('sheet_close_btn'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    tooltip: s.close,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 14),
               Row(
@@ -310,14 +325,12 @@ class _InventoryFormSheetState extends State<_InventoryFormSheet> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final s = widget.controller.strings;
     final qty = int.parse(_qtyController.text.trim());
     final minQty = int.tryParse(_minQtyController.text.trim()) ?? 1;
-    final rawPrice = double.tryParse(
+    final price = double.tryParse(
           _priceController.text.trim().replaceAll(',', '.'),
         ) ??
         0;
-    final price = s.toBaseIdr(rawPrice);
 
     final existing = widget.editingItem;
     if (existing != null) {

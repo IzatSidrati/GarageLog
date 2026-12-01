@@ -12,7 +12,7 @@ import '../widgets/quick_fuel_sheet.dart';
 import '../widgets/top_brands_card.dart';
 import '../widgets/vehicle_form_sheet.dart';
 
-class DashboardTab extends StatelessWidget {
+class DashboardTab extends StatefulWidget {
   const DashboardTab({
     super.key,
     required this.controller,
@@ -23,23 +23,47 @@ class DashboardTab extends StatelessWidget {
   final VoidCallback onNavigateToGarage;
 
   @override
+  State<DashboardTab> createState() => _DashboardTabState();
+}
+
+class _DashboardTabState extends State<DashboardTab> {
+  bool _spendAllTime = false;
+
+  @override
   Widget build(BuildContext context) {
-    final s = controller.strings;
-    final vehicle = controller.activeVehicle;
+    final ctrl = widget.controller;
+    final s = ctrl.strings;
+    final vehicle = ctrl.activeVehicle;
 
     if (vehicle == null) {
       return _EmptyGarageState(
         strings: s,
         onAddVehicle: () => showVehicleFormSheet(
           context: context,
-          controller: controller,
+          controller: ctrl,
         ),
       );
     }
 
-    final healthItems = controller.computeHealthItems(vehicle);
-    final fuelAnalytics = controller.computeFuelAnalytics(vehicle.id);
-    final monthly = controller.computeMonthlySpend(vehicle.id);
+    final healthItems = ctrl.computeHealthItems(vehicle);
+    final fuelAnalytics = ctrl.computeFuelAnalytics(vehicle.id);
+    final spend = ctrl.computeSpendSummary(vehicle.id);
+
+    final shownFuel = _spendAllTime ? spend.allTimeFuel : spend.monthFuel;
+    final shownFuelCount =
+        _spendAllTime ? spend.allTimeFuelCount : spend.monthFuelCount;
+    final shownService =
+        _spendAllTime ? spend.allTimeService : spend.monthService;
+    final shownServiceCount =
+        _spendAllTime ? spend.allTimeServiceCount : spend.monthServiceCount;
+    final shownTotal = _spendAllTime ? spend.allTimeTotal : spend.monthTotal;
+
+    final altFuelText = _spendAllTime
+        ? '${s.thisMonthPrefix}: ${s.formatCurrency(spend.monthFuel, allowDecimalsForUsd: false)}'
+        : '${s.allTimePrefix}: ${s.formatCurrency(spend.allTimeFuel, allowDecimalsForUsd: false)}';
+    final altServiceText = _spendAllTime
+        ? '${s.thisMonthPrefix}: ${s.formatCurrency(spend.monthService, allowDecimalsForUsd: false)}'
+        : '${s.allTimePrefix}: ${s.formatCurrency(spend.allTimeService, allowDecimalsForUsd: false)}';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
@@ -50,7 +74,7 @@ class DashboardTab extends StatelessWidget {
           onUpdateOdometer: () => _showUpdateOdometerDialog(context, vehicle),
           onEditVehicle: () => showVehicleFormSheet(
             context: context,
-            controller: controller,
+            controller: ctrl,
             editingVehicle: vehicle,
           ),
         ),
@@ -63,7 +87,7 @@ class DashboardTab extends StatelessWidget {
                 onPressed: () async {
                   final saved = await showQuickFuelSheet(
                     context: context,
-                    controller: controller,
+                    controller: ctrl,
                     vehicle: vehicle,
                   );
                   if (saved && context.mounted) {
@@ -92,7 +116,7 @@ class DashboardTab extends StatelessWidget {
                 onPressed: () async {
                   final saved = await showAddServiceSheet(
                     context: context,
-                    controller: controller,
+                    controller: ctrl,
                     vehicle: vehicle,
                   );
                   if (saved && context.mounted) {
@@ -116,13 +140,105 @@ class DashboardTab extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
+        // Separated Expense Summary Header + Period Toggle (This Month / All Time)
+        Row(
+          children: [
+            const Icon(
+              Icons.receipt_long_rounded,
+              color: AppColors.brandNavy,
+              size: 18,
+            ),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Text(
+                s.expenseSummaryTitle,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+            Container(
+              key: const Key('spend_period_toggle'),
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceElevated,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _periodChip(
+                    key: const Key('spend_period_month_btn'),
+                    label: s.periodThisMonth,
+                    selected: !_spendAllTime,
+                    onTap: () => setState(() => _spendAllTime = false),
+                  ),
+                  _periodChip(
+                    key: const Key('spend_period_all_btn'),
+                    label: s.periodAllTime,
+                    selected: _spendAllTime,
+                    onTap: () => setState(() => _spendAllTime = true),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        // Row 1: Separate Fuel Spend & Service Spend Cards
         Row(
           children: [
             Expanded(
+              child: _SpendCard(
+                key: const Key('dashboard_fuel_spend_card'),
+                icon: Icons.local_gas_station_rounded,
+                accentColor: AppColors.emerald,
+                title: s.fuelSpendTitle,
+                amount: s.formatCurrency(shownFuel, allowDecimalsForUsd: false),
+                countBadge: '$shownFuelCount${s.fuelCountSuffix}',
+                secondaryText: altFuelText,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _SpendCard(
+                key: const Key('dashboard_service_spend_card'),
+                icon: Icons.build_rounded,
+                accentColor: AppColors.sky,
+                title: s.serviceSpendTitle,
+                amount:
+                    s.formatCurrency(shownService, allowDecimalsForUsd: false),
+                countBadge: '$shownServiceCount${s.serviceCountSuffix}',
+                secondaryText: altServiceText,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        // Row 2: Combined Total Expense Split + Fuel Economy
+        Row(
+          children: [
+            Expanded(
+              child: _TotalSpendCard(
+                key: const Key('dashboard_total_spend_card'),
+                title: s.totalExpenseTitle,
+                totalText:
+                    s.formatCurrency(shownTotal, allowDecimalsForUsd: false),
+                fuelAmount: shownFuel,
+                serviceAmount: shownService,
+                fuelLabel: s.fuelSpendLabel,
+                serviceLabel: s.serviceSpendLabel,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
               child: _KpiCard(
                 icon: Icons.speed_rounded,
-                iconColor: AppColors.emerald,
+                iconColor: AppColors.racingOrange,
                 title: s.avgEfficiency,
                 value: fuelAnalytics.avgKmPerLiter != null
                     ? '${s.formatNumber(fuelAnalytics.avgKmPerLiter!)} km/L'
@@ -132,20 +248,9 @@ class DashboardTab extends StatelessWidget {
                     : s.noFuelDataShort,
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _KpiCard(
-                icon: Icons.account_balance_wallet_outlined,
-                iconColor: AppColors.sky,
-                title: s.monthlySpend,
-                value: s.formatCurrency(monthly.total, allowDecimalsForUsd: false),
-                subtitle:
-                    '${s.fuelSpendLabel}: ${s.formatCurrency(monthly.fuel, allowDecimalsForUsd: false)} • ${s.serviceSpendLabel}: ${s.formatCurrency(monthly.service, allowDecimalsForUsd: false)}',
-              ),
-            ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
         Row(
           children: [
             const Icon(Icons.health_and_safety_rounded,
@@ -172,13 +277,13 @@ class DashboardTab extends StatelessWidget {
                 if (item.isTax) {
                   await showVehicleFormSheet(
                     context: context,
-                    controller: controller,
+                    controller: ctrl,
                     editingVehicle: vehicle,
                   );
                 } else {
                   final saved = await showAddServiceSheet(
                     context: context,
-                    controller: controller,
+                    controller: ctrl,
                     vehicle: vehicle,
                     initialCategory: item.category ?? ServiceCategory.oil,
                   );
@@ -192,15 +297,15 @@ class DashboardTab extends StatelessWidget {
             ),
           ),
         ),
-        AdNativeWidget(isProUnlocked: controller.isProUnlocked),
+        AdNativeWidget(isProUnlocked: ctrl.isProUnlocked),
         const SizedBox(height: 12),
         TopBrandsCard(
-          controller: controller,
+          controller: ctrl,
           activeVehicle: vehicle,
           onQuickLogService: () async {
             final saved = await showAddServiceSheet(
               context: context,
-              controller: controller,
+              controller: ctrl,
               vehicle: vehicle,
             );
             if (saved && context.mounted) {
@@ -214,11 +319,40 @@ class DashboardTab extends StatelessWidget {
     );
   }
 
+  Widget _periodChip({
+    Key? key,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      key: key,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.brandNavy : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: selected ? Colors.white : AppColors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _showUpdateOdometerDialog(
     BuildContext context,
     Vehicle vehicle,
   ) async {
-    final s = controller.strings;
+    final ctrl = widget.controller;
+    final s = ctrl.strings;
     final textCtrl =
         TextEditingController(text: vehicle.odometerKm.toString());
 
@@ -230,7 +364,22 @@ class DashboardTab extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: AppColors.border),
         ),
-        title: Text(s.updateOdo),
+        title: Row(
+          children: [
+            Expanded(child: Text(s.updateOdo)),
+            IconButton(
+              key: const Key('dialog_close_btn'),
+              visualDensity: VisualDensity.compact,
+              onPressed: () => Navigator.of(ctx).pop(),
+              tooltip: s.close,
+              icon: const Icon(
+                Icons.close_rounded,
+                color: AppColors.textSecondary,
+                size: 20,
+              ),
+            ),
+          ],
+        ),
         content: TextField(
           controller: textCtrl,
           keyboardType: TextInputType.number,
@@ -249,7 +398,7 @@ class DashboardTab extends StatelessWidget {
             onPressed: () async {
               final parsed = int.tryParse(textCtrl.text.trim());
               if (parsed != null && parsed >= 0) {
-                await controller.updateActiveOdometer(parsed);
+                await ctrl.updateActiveOdometer(parsed);
                 if (ctx.mounted) Navigator.of(ctx).pop();
               }
             },
@@ -462,6 +611,196 @@ class _VehicleHeroCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SpendCard extends StatelessWidget {
+  const _SpendCard({
+    super.key,
+    required this.icon,
+    required this.accentColor,
+    required this.title,
+    required this.amount,
+    required this.countBadge,
+    required this.secondaryText,
+  });
+
+  final IconData icon;
+  final Color accentColor;
+  final String title;
+  final String amount;
+  final String countBadge;
+  final String secondaryText;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accentColor.withOpacity(0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: accentColor.withOpacity(0.14),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 14, color: accentColor),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            amount,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+              color: accentColor,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '$secondaryText • $countBadge',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 10.5,
+              color: AppColors.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TotalSpendCard extends StatelessWidget {
+  const _TotalSpendCard({
+    super.key,
+    required this.title,
+    required this.totalText,
+    required this.fuelAmount,
+    required this.serviceAmount,
+    required this.fuelLabel,
+    required this.serviceLabel,
+  });
+
+  final String title;
+  final String totalText;
+  final double fuelAmount;
+  final double serviceAmount;
+  final String fuelLabel;
+  final String serviceLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = fuelAmount + serviceAmount;
+    final fuelPct = total > 0 ? (fuelAmount / total * 100).round() : 0;
+    final servicePct = total > 0 ? (100 - fuelPct) : 0;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.account_balance_wallet_outlined,
+                size: 15,
+                color: AppColors.brandNavy,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Text(
+            totalText,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: SizedBox(
+              height: 5,
+              child: total > 0
+                  ? Row(
+                      children: [
+                        if (fuelPct > 0)
+                          Expanded(
+                            flex: fuelPct,
+                            child: Container(color: AppColors.emerald),
+                          ),
+                        if (servicePct > 0)
+                          Expanded(
+                            flex: servicePct,
+                            child: Container(color: AppColors.sky),
+                          ),
+                      ],
+                    )
+                  : Container(color: AppColors.surfaceElevated),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            total > 0 ? '$fuelLabel $fuelPct% • $serviceLabel $servicePct%' : '-',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 10.5,
+              color: AppColors.textMuted,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

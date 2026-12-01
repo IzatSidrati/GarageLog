@@ -117,7 +117,7 @@ class _QuickFuelSheetState extends State<_QuickFuelSheet> {
       final delta = odoVal - _previousOdo!;
       estKmPerL = delta / litersVal;
       if (costVal != null && costVal > 0) {
-        estCostPerKm = s.toBaseIdr(costVal) / delta;
+        estCostPerKm = costVal / delta;
       }
     }
 
@@ -180,6 +180,15 @@ class _QuickFuelSheetState extends State<_QuickFuelSheet> {
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('sheet_close_btn'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    tooltip: s.close,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -371,10 +380,9 @@ class _QuickFuelSheetState extends State<_QuickFuelSheet> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final s = widget.controller.strings;
     final odo = int.parse(_odoController.text.trim());
     final liters = _parseNum(_litersController.text)!;
-    final cost = s.toBaseIdr(_parseNum(_costController.text)!);
+    final cost = _parseNum(_costController.text)!;
 
     await widget.controller.addFuelEntry(
       vehicleId: widget.vehicle.id,

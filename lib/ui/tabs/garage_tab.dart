@@ -925,7 +925,22 @@ class _GarageTabState extends State<GarageTab> {
           borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: AppColors.border),
         ),
-        title: Text('${s.loanTool}: ${item.name}'),
+        title: Row(
+          children: [
+            Expanded(child: Text('${s.loanTool}: ${item.name}')),
+            IconButton(
+              key: const Key('dialog_close_btn'),
+              visualDensity: VisualDensity.compact,
+              onPressed: () => Navigator.of(ctx).pop(),
+              tooltip: s.close,
+              icon: const Icon(
+                Icons.close_rounded,
+                color: AppColors.textSecondary,
+                size: 20,
+              ),
+            ),
+          ],
+        ),
         content: TextField(
           controller: nameCtrl,
           autofocus: true,
@@ -969,7 +984,22 @@ class _GarageTabState extends State<GarageTab> {
           borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: AppColors.border),
         ),
-        title: Text(s.deleteConfirmTitle),
+        title: Row(
+          children: [
+            Expanded(child: Text(s.deleteConfirmTitle)),
+            IconButton(
+              key: const Key('dialog_close_btn'),
+              visualDensity: VisualDensity.compact,
+              onPressed: () => Navigator.of(ctx).pop(false),
+              tooltip: s.close,
+              icon: const Icon(
+                Icons.close_rounded,
+                color: AppColors.textSecondary,
+                size: 20,
+              ),
+            ),
+          ],
+        ),
         content: Text(s.deleteConfirmBody),
         actions: [
           TextButton(

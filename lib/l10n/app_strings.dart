@@ -3,37 +3,15 @@ enum AppLanguage { id, en }
 enum AppCurrency { idr, usd }
 
 class AppStrings {
-  const AppStrings(
-    this.language,
-    this.currency, {
-    this.usdRateIdr = 16000,
-  });
+  const AppStrings(this.language, this.currency);
 
   final AppLanguage language;
   final AppCurrency currency;
-  final double usdRateIdr;
 
-  double get effectiveUsdRate => usdRateIdr > 0 ? usdRateIdr : 16000;
-
-  /// Converts a user-entered display amount (in active currency) into base IDR.
-  double toBaseIdr(double displayAmount) {
-    return currency == AppCurrency.usd
-        ? displayAmount * effectiveUsdRate
-        : displayAmount;
-  }
-
-  /// Converts a stored base IDR amount into the currently active display currency.
-  double fromBaseIdr(double baseIdrAmount) {
-    return currency == AppCurrency.usd
-        ? baseIdrAmount / effectiveUsdRate
-        : baseIdrAmount;
-  }
-
-  String formatEditableAmount(double baseIdrAmount) {
-    final val = fromBaseIdr(baseIdrAmount);
+  String formatEditableAmount(double amount) {
     return currency == AppCurrency.idr
-        ? val.round().toString()
-        : val.toStringAsFixed(2);
+        ? amount.round().toString()
+        : amount.toStringAsFixed(2);
   }
 
   bool get isId => language == AppLanguage.id;
@@ -75,6 +53,20 @@ class AppStrings {
   String get updateOdo => t('Update KM', 'Update KM');
   String get avgEfficiency => t('Efisiensi BBM', 'Avg Economy');
   String get monthlySpend => t('Biaya Bulan Ini', 'This Month Spend');
+  String get expenseSummaryTitle => t('Catatan Pengeluaran', 'Expense Summary');
+  String get periodThisMonth => t('Bulan Ini', 'This Month');
+  String get periodAllTime => t('Semua', 'All Time');
+  String get fuelSpendTitle => t('Uang Bensin', 'Fuel Spend');
+  String get serviceSpendTitle => t('Uang Servis', 'Service Spend');
+  String get totalExpenseTitle => t('Total Pengeluaran', 'Total Spend');
+  String get allTimePrefix => t('Semua', 'All-time');
+  String get thisMonthPrefix => t('Bln ini', 'This mo');
+  String get fuelCountSuffix => t('x isi', ' fills');
+  String get serviceCountSuffix => t('x servis', ' logs');
+  String get fuelSpendMonthLabel => t('Bensin Bulan Ini', 'Fuel This Month');
+  String get fuelSpendTotalLabel => t('Total Uang Bensin', 'Total Fuel Spend');
+  String get serviceSpendMonthLabel => t('Servis Bulan Ini', 'Service This Month');
+  String get serviceSpendTotalLabel => t('Total Uang Servis', 'Total Service Spend');
   String get quickFuelCta => t('Isi Bensin 3 Detik', '3-Sec Fuel Log');
   String get quickServiceCta => t('Catat Servis', 'Log Service');
   String get fuelSpendLabel => t('Bensin', 'Fuel');
@@ -395,7 +387,6 @@ class AppStrings {
         'Isi merek sparepart saat mencatat servis untuk melihat peringkat merek andalan Anda.',
         'Add a sparepart brand when logging services to see your top brands ranking.',
       );
-  String get exchangeRateLabel => t('Kurs Konversi (1 USD = Rp)', 'Exchange Rate (1 USD = IDR)');
 
   // Local Push Notifications (Offline)
   String get notifSectionTitle => t('Push Notification Pengingat', 'Reminder Push Notifications');
@@ -435,15 +426,14 @@ class AppStrings {
     return fixed;
   }
 
-  String formatCurrency(double amountInBaseIdr, {bool allowDecimalsForUsd = true}) {
+  String formatCurrency(double amount, {bool allowDecimalsForUsd = true}) {
     if (currency == AppCurrency.idr) {
-      final rounded = amountInBaseIdr.round();
+      final rounded = amount.round();
       final prefix = rounded < 0 ? '-Rp ' : 'Rp ';
       return '$prefix${_groupInt(rounded.abs(), '.')}';
     } else {
-      final converted = fromBaseIdr(amountInBaseIdr);
-      final absVal = converted.abs();
-      final prefix = converted < 0 ? '-\$' : '\$';
+      final absVal = amount.abs();
+      final prefix = amount < 0 ? '-\$' : '\$';
       if (!allowDecimalsForUsd && absVal >= 100) {
         return '$prefix${_groupInt(absVal.round(), ',')}';
       }

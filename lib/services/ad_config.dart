@@ -3,12 +3,24 @@ import 'package:flutter/foundation.dart';
 class AdConfig {
   const AdConfig._();
 
-  // Production AdMob IDs for GarageLog
-  static const String appId = 'ca-app-pub-9171274707010006~2398578292';
-  static const String prodBannerUnitId =
+  // Production AdMob IDs for GarageLog (Android)
+  static const String androidAppId = 'ca-app-pub-9171274707010006~2398578292';
+  static const String androidProdBannerUnitId =
       'ca-app-pub-9171274707010006/3819471178';
-  static const String prodNativeUnitId =
+  static const String androidProdNativeUnitId =
       'ca-app-pub-9171274707010006/5681161843';
+
+  // Production AdMob IDs for GarageLog (iOS)
+  static const String iosAppId = 'ca-app-pub-9171274707010006~2557967188';
+  static const String iosProdBannerUnitId =
+      'ca-app-pub-9171274707010006/8931803843';
+  static const String iosProdNativeUnitId =
+      'ca-app-pub-9171274707010006/3639948711';
+
+  // Backward-compatible aliases (Android defaults)
+  static const String appId = androidAppId;
+  static const String prodBannerUnitId = androidProdBannerUnitId;
+  static const String prodNativeUnitId = androidProdNativeUnitId;
 
   // Google Official Test Ad Unit IDs (used automatically in Debug/Profile builds
   // to comply with AdMob policy and prevent accidental invalid-traffic bans).
@@ -25,7 +37,9 @@ class AdConfig {
     bool isReleaseMode = kReleaseMode,
     required bool isIos,
   }) {
-    if (isReleaseMode) return prodBannerUnitId;
+    if (isReleaseMode) {
+      return isIos ? iosProdBannerUnitId : androidProdBannerUnitId;
+    }
     return isIos ? iosTestBannerUnitId : androidTestBannerUnitId;
   }
 
@@ -33,7 +47,9 @@ class AdConfig {
     bool isReleaseMode = kReleaseMode,
     required bool isIos,
   }) {
-    if (isReleaseMode) return prodNativeUnitId;
+    if (isReleaseMode) {
+      return isIos ? iosProdNativeUnitId : androidProdNativeUnitId;
+    }
     return isIos ? iosTestNativeUnitId : androidTestNativeUnitId;
   }
 }

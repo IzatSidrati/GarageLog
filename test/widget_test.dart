@@ -475,21 +475,64 @@ GRAND TOTAL                \$155.50
       expect(top.first.totalSpend, closeTo(360000, 0.01));
     });
 
-    test('auto-converts values between IDR and USD using offline exchange rate',
+    test('separates fuel spend and service spend for this month and all time',
+        () async {
+      final now = DateTime(2026, 5, 10);
+      final ctrl = await _createPopulatedTestController(now);
+      final vid = ctrl.activeVehicle!.id;
+
+      // Add fuel entries in current month & previous month
+      await ctrl.addFuelEntry(
+        vehicleId: vid,
+        odometerKm: 14700,
+        liters: 4.0,
+        totalCost: 52000,
+        fuelType: 'Pertamax',
+        date: DateTime(2026, 5, 2),
+      );
+      await ctrl.addFuelEntry(
+        vehicleId: vid,
+        odometerKm: 14850,
+        liters: 3.5,
+        totalCost: 48000,
+        fuelType: 'Pertamax',
+        date: DateTime(2026, 4, 15),
+      );
+
+      // Add service entry in current month (populated helper has 3 older services = 355000)
+      await ctrl.addServiceEntry(
+        vehicleId: vid,
+        category: ServiceCategory.other,
+        title: 'Ganti Kampas Rem',
+        odometerKm: 14860,
+        cost: 85000,
+        date: DateTime(2026, 5, 5),
+      );
+
+      final summary = ctrl.computeSpendSummary(vid, now: now);
+      expect(summary.monthFuel, closeTo(52000, 0.01));
+      expect(summary.monthFuelCount, 1);
+      expect(summary.allTimeFuel, closeTo(100000, 0.01));
+      expect(summary.allTimeFuelCount, 2);
+
+      expect(summary.monthService, closeTo(85000, 0.01));
+      expect(summary.monthServiceCount, 1);
+      expect(summary.allTimeService, closeTo(440000, 0.01));
+      expect(summary.allTimeServiceCount, 4);
+
+      expect(summary.monthTotal, closeTo(137000, 0.01));
+      expect(summary.allTimeTotal, closeTo(540000, 0.01));
+    });
+
+    test('formats currency directly in selected IDR or USD without auto-conversion',
         () async {
       final ctrl = await _createPopulatedTestController(DateTime(2026, 5, 10));
 
       expect(ctrl.strings.formatCurrency(160000), 'Rp 160.000');
 
       await ctrl.setCurrency(AppCurrency.usd);
-      expect(ctrl.strings.formatCurrency(160000), '\$10.00');
-      expect(ctrl.strings.toBaseIdr(10.0), closeTo(160000, 0.01));
-
-      await ctrl.updateMasterProfile(
-        ctrl.masterProfile.copyWith(usdRateIdr: 20000),
-      );
-      expect(ctrl.strings.formatCurrency(160000), '\$8.00');
-      expect(ctrl.strings.toBaseIdr(5.0), closeTo(100000, 0.01));
+      expect(ctrl.strings.formatCurrency(45.5), '\$45.50');
+      expect(ctrl.strings.formatEditableAmount(45.5), '45.50');
     });
 
     test('schedules upcoming offline STNK & service push reminders', () async {
@@ -511,7 +554,8 @@ GRAND TOTAL                \$155.50
 
     test('resolves AdMob production IDs in release mode and Google test IDs in debug mode',
         () {
-      expect(AdConfig.appId, 'ca-app-pub-9171274707010006~2398578292');
+      expect(AdConfig.androidAppId, 'ca-app-pub-9171274707010006~2398578292');
+      expect(AdConfig.iosAppId, 'ca-app-pub-9171274707010006~2557967188');
 
       expect(
         AdConfig.resolveBannerUnitId(isReleaseMode: true, isIos: false),
@@ -520,6 +564,14 @@ GRAND TOTAL                \$155.50
       expect(
         AdConfig.resolveNativeUnitId(isReleaseMode: true, isIos: false),
         'ca-app-pub-9171274707010006/5681161843',
+      );
+      expect(
+        AdConfig.resolveBannerUnitId(isReleaseMode: true, isIos: true),
+        'ca-app-pub-9171274707010006/8931803843',
+      );
+      expect(
+        AdConfig.resolveNativeUnitId(isReleaseMode: true, isIos: true),
+        'ca-app-pub-9171274707010006/3639948711',
       );
 
       // Debug builds always use official Google test IDs
@@ -557,8 +609,9 @@ GRAND TOTAL                \$155.50
       await tester.pumpWidget(GarageLogApp(controller: ctrl));
       await tester.pumpAndSettle();
 
-      // Fresh install shows FirstRunSetupScreen without demo button or 100% Offline badge
+      // Fresh install shows FirstRunSetupScreen with direct currency selector
       expect(find.text('Selamat Datang di GarageLog'), findsOneWidget);
+      expect(find.byKey(const Key('setup_currency_selector')), findsOneWidget);
       expect(find.text('100% Offline'), findsNothing);
       expect(find.text('Lewati & Coba Data Contoh'), findsNothing);
 
@@ -621,20 +674,26 @@ GRAND TOTAL                \$155.50
 
       expect(find.text('GarageLog'), findsOneWidget);
       expect(find.text('Kesehatan Kendaraan'), findsOneWidget);
+      expect(find.byKey(const Key('dashboard_fuel_spend_card')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard_service_spend_card')), findsOneWidget);
+      expect(find.byKey(const Key('dashboard_total_spend_card')), findsOneWidget);
+      expect(find.text('Uang Bensin'), findsOneWidget);
+      expect(find.text('Uang Servis'), findsOneWidget);
       expect(find.text('ID'), findsOneWidget);
-      expect(find.text('Rp'), findsOneWidget);
       expect(find.textContaining('100% Offline'), findsNothing);
+
+      // Switch expense summary period to All Time -> shows populated 355.000 service total
+      await tester.tap(find.byKey(const Key('spend_period_all_btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('Rp 355.000'), findsWidgets);
 
       // Quick toggle to English
       await tester.tap(find.byKey(const Key('lang_toggle_button')));
       await tester.pumpAndSettle();
       expect(find.text('Vehicle Health'), findsOneWidget);
+      expect(find.text('Fuel Spend'), findsOneWidget);
+      expect(find.text('Service Spend'), findsOneWidget);
       expect(find.text('EN'), findsOneWidget);
-
-      // Quick toggle currency to $
-      await tester.tap(find.byKey(const Key('currency_toggle_button')));
-      await tester.pumpAndSettle();
-      expect(find.text('\$'), findsOneWidget);
 
       // Navigate to Garage tab and tap Add Vehicle -> should show Pro Pass modal
       await tester.tap(find.text('Garage'));
@@ -713,7 +772,15 @@ GRAND TOTAL                \$155.50
         findsWidgets,
       );
 
-      Navigator.of(tester.element(find.byType(Scaffold).first)).pop();
+      // Close service sheet using the explicit Close (X) button
+      await tester.tap(find.byKey(const Key('sheet_close_btn')));
+      await tester.pumpAndSettle();
+
+      // Open Quick Fuel sheet and verify Close (X) button dismisses it too
+      await tester.tap(find.byKey(const Key('dashboard_quick_fuel_btn')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('sheet_close_btn')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('sheet_close_btn')));
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(

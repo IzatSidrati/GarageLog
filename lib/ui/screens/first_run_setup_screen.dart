@@ -128,7 +128,7 @@ class _FirstRunSetupScreenState extends State<FirstRunSetupScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 32),
             children: [
-              // Top Bar: Brand + Quick Language & Currency toggles
+              // Top Bar: Brand + Quick Language toggle
               Row(
                 children: [
                   Container(
@@ -183,13 +183,6 @@ class _FirstRunSetupScreenState extends State<FirstRunSetupScreen> {
                       ],
                     ),
                   ),
-                  _quickPill(
-                    key: const Key('setup_currency_toggle'),
-                    label: ctrl.currency == AppCurrency.idr ? 'Rp' : '\$',
-                    accent: AppColors.sky,
-                    onTap: ctrl.toggleCurrency,
-                  ),
-                  const SizedBox(width: 6),
                   _quickPill(
                     key: const Key('setup_lang_toggle'),
                     label: ctrl.language == AppLanguage.id ? 'ID' : 'EN',
@@ -263,6 +256,34 @@ class _FirstRunSetupScreenState extends State<FirstRunSetupScreen> {
                         hintText: s.t('Contoh: Garasi Izat', 'e.g. Alex Garage'),
                         prefixIcon: const Icon(Icons.home_repair_service_outlined,
                             size: 20),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      s.currencyLabel,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<AppCurrency>(
+                        key: const Key('setup_currency_selector'),
+                        segments: const [
+                          ButtonSegment(
+                            value: AppCurrency.idr,
+                            label: Text('Rupiah (Rp)'),
+                          ),
+                          ButtonSegment(
+                            value: AppCurrency.usd,
+                            label: Text('Dollar (\$)'),
+                          ),
+                        ],
+                        selected: {ctrl.currency},
+                        onSelectionChanged: (set) => ctrl.setCurrency(set.first),
                       ),
                     ),
                     const SizedBox(height: 12),

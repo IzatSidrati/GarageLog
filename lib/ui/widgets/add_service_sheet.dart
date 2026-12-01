@@ -259,9 +259,26 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
           borderRadius: BorderRadius.circular(18),
           side: const BorderSide(color: AppColors.border),
         ),
-        title: Text(
-          s.pasteReceiptDialogTitle,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(
+                s.pasteReceiptDialogTitle,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              ),
+            ),
+            IconButton(
+              key: const Key('dialog_close_btn'),
+              visualDensity: VisualDensity.compact,
+              onPressed: () => Navigator.of(ctx).pop(),
+              tooltip: s.close,
+              icon: const Icon(
+                Icons.close_rounded,
+                color: AppColors.textSecondary,
+                size: 20,
+              ),
+            ),
+          ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -371,6 +388,15 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('sheet_close_btn'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    tooltip: s.close,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -912,11 +938,9 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final s = widget.controller.strings;
     final odo = int.parse(_odoController.text.trim());
-    final rawCost =
+    final cost =
         double.parse(_costController.text.trim().replaceAll(',', '.'));
-    final cost = s.toBaseIdr(rawCost);
     final nextKm = int.tryParse(_nextKmController.text.trim()) ?? 0;
     final nextMonths = int.tryParse(_nextMonthsController.text.trim()) ?? 0;
 

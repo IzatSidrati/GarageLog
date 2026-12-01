@@ -93,14 +93,29 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                isEdit ? s.editVehicle : s.addVehicle,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      isEdit ? s.editVehicle : s.addVehicle,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('sheet_close_btn'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    tooltip: s.close,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 14),
               Row(

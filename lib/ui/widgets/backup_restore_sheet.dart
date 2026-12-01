@@ -102,6 +102,15 @@ class _BackupRestoreSheetState extends State<_BackupRestoreSheet> {
                     ],
                   ),
                 ),
+                IconButton(
+                  key: const Key('sheet_close_btn'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  tooltip: s.close,
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 14),
