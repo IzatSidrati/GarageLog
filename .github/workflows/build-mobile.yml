@@ -103,11 +103,18 @@ jobs:
               rm -f /tmp/gl_bundle.pem
             fi
 
+            # Normalize to native Java PKCS12 & verify private key decryption before running Gradle
+            keytool -importkeystore \
+              -srckeystore android/upload-keystore.jks -srcstoretype PKCS12 -srcstorepass "$STORE_PASS" \
+              -destkeystore android/upload-keystore-java.jks -deststoretype PKCS12 \
+              -deststorepass "$STORE_PASS" -destkeypass "$STORE_PASS" -noprompt
+            mv android/upload-keystore-java.jks android/upload-keystore.jks
             keytool -list -storetype PKCS12 -keystore android/upload-keystore.jks -storepass "$STORE_PASS" -alias "$KEY_ALIAS"
 
+            # PKCS12 uses the same password for keystore and private key entry
             printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=upload-keystore.jks\n' \
-              "$STORE_PASS" "$KEY_PASS" "$KEY_ALIAS" > android/key.properties
-            echo "Play Store release signing configured successfully."
+              "$STORE_PASS" "$STORE_PASS" "$KEY_ALIAS" > android/key.properties
+            echo "Play Store release signing configured and private key verified successfully."
           else
             echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set — building with debug signing (cannot be uploaded to Play Store until signing secrets are added)."
           fi
