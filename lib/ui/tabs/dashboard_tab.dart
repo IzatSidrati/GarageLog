@@ -4,6 +4,7 @@ import '../../l10n/app_strings.dart';
 import '../../models/health_status.dart';
 import '../../models/service_entry.dart';
 import '../../models/vehicle.dart';
+import '../../services/interstitial_ad_service.dart';
 import '../../state/garage_controller.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/ad_native_widget.dart';
@@ -94,6 +95,10 @@ class _DashboardTabState extends State<DashboardTab> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(s.fuelSaved)),
                     );
+                    await InterstitialAdService.onRecordSaved(
+                      context: context,
+                      isProUnlocked: ctrl.isProUnlocked,
+                    );
                   }
                 },
                 style: ElevatedButton.styleFrom(
@@ -122,6 +127,10 @@ class _DashboardTabState extends State<DashboardTab> {
                   if (saved && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(s.serviceSaved)),
+                    );
+                    await InterstitialAdService.onRecordSaved(
+                      context: context,
+                      isProUnlocked: ctrl.isProUnlocked,
                     );
                   }
                 },
@@ -291,6 +300,10 @@ class _DashboardTabState extends State<DashboardTab> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(s.serviceSaved)),
                     );
+                    await InterstitialAdService.onRecordSaved(
+                      context: context,
+                      isProUnlocked: ctrl.isProUnlocked,
+                    );
                   }
                 }
               },
@@ -311,6 +324,10 @@ class _DashboardTabState extends State<DashboardTab> {
             if (saved && context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(s.serviceSaved)),
+              );
+              await InterstitialAdService.onRecordSaved(
+                context: context,
+                isProUnlocked: ctrl.isProUnlocked,
               );
             }
           },
@@ -407,7 +424,7 @@ class _DashboardTabState extends State<DashboardTab> {
         ],
       ),
     );
-    textCtrl.dispose();
+    Future<void>.delayed(const Duration(milliseconds: 300), textCtrl.dispose);
   }
 }
 

@@ -1,4 +1,4 @@
-package com.garagelog.app.garage_log
+package id.garagelog.app
 
 import io.flutter.embedding.android.FlutterActivity
 

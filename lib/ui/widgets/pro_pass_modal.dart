@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/iap_service.dart';
@@ -49,10 +48,11 @@ class _ProPassSheetState extends State<_ProPassSheet> {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Row(
             children: [
               const Spacer(),
@@ -210,35 +210,8 @@ class _ProPassSheetState extends State<_ProPassSheet> {
               ),
             ),
           ],
-          // Dev simulation button is strictly hidden in Release builds!
-          if (kDebugMode) ...[
-            const SizedBox(height: 6),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                key: const Key('dev_pro_toggle_button'),
-                onPressed: () async {
-                  final next = !isPro;
-                  await widget.controller.setProUnlocked(next);
-                  if (context.mounted) {
-                    Navigator.of(context).pop(next);
-                  }
-                },
-                icon: Icon(
-                  isPro
-                      ? Icons.restart_alt_rounded
-                      : Icons.developer_mode_rounded,
-                  size: 18,
-                  color: AppColors.sky,
-                ),
-                label: Text(
-                  isPro ? s.proDevDeactivate : s.proDevActivate,
-                  style: const TextStyle(color: AppColors.sky),
-                ),
-              ),
-            ),
           ],
-        ],
+        ),
       ),
     );
   }

@@ -28,7 +28,7 @@ class AppStrings {
   String get appTitle => 'GarageLog';
   String get appSubtitle => t('Pelacak Servis & Bensin', 'Service & Fuel Tracker');
   String get proActive => 'PRO';
-  String get freePlan => t('Gratis (1 Unit)', 'Free (1 Unit)');
+  String get freePlan => t('Gratis (Maks. 2 Unit)', 'Free (Up to 2 Units)');
 
   // Vehicle types
   String get motorcycle => t('Motor', 'Motorcycle');
@@ -146,6 +146,19 @@ class AppStrings {
   String get activeBadge => t('Aktif', 'Active');
   String get setActive => t('Pilih', 'Select');
   String get saveVehicle => t('Simpan Kendaraan', 'Save Vehicle');
+  String get vehicleTypeChangeWarning => t(
+        'Mengubah jenis kendaraan akan mereset riwayat bensin & servis unit ini, lalu membuat ulang acuan awal sesuai standar jenis baru.',
+        'Changing vehicle type will reset this unit\'s fuel & service history and recreate initial baselines for the new type.',
+      );
+  String get vehicleTypeChangeDialogTitle => t(
+        'Ubah Jenis Kendaraan & Reset Data?',
+        'Change Vehicle Type & Reset Data?',
+      );
+  String get vehicleTypeChangeDialogBody => t(
+        'Semua catatan bensin dan riwayat servis sebelumnya untuk kendaraan ini akan direset dan dibuat ulang seperti pengisian data master awal.',
+        'All previous fuel logs and service records for this vehicle will be reset and recreated like initial master setup.',
+      );
+  String get confirmResetAndSave => t('Reset & Simpan', 'Reset & Save');
   String get deleteConfirmTitle => t('Hapus Kendaraan?', 'Delete Vehicle?');
   String get deleteConfirmBody => t(
         'Semua catatan bensin dan servis untuk kendaraan ini juga akan dihapus.',
@@ -165,8 +178,8 @@ class AppStrings {
         'One-time purchase for life. No subscriptions, 100% offline.',
       );
   String get proLimitNote => t(
-        'Paket Gratis mendukung 1 kendaraan. Buka Pro Pass untuk kendaraan ke-2 dan seterusnya.',
-        'Free plan includes 1 vehicle. Unlock Pro Pass for 2nd+ vehicles.',
+        'Paket Gratis mendukung hingga 2 kendaraan. Buka Pro Pass untuk kendaraan ke-3 dan seterusnya.',
+        'Free plan includes up to 2 vehicles. Unlock Pro Pass for 3rd+ vehicles.',
       );
   String get proFeature1 => t('Garasi Motor & Mobil Tanpa Batas', 'Unlimited Motorcycles & Cars');
   String get proFeature2 => t('Stok Sparepart & Peralatan Tanpa Batas', 'Unlimited Garage Stock & Tools');
@@ -177,8 +190,8 @@ class AppStrings {
         'Buy One-Time Pro Pass',
       );
   String get proStoreHint => t(
-        'Integrasi Google Play Billing siap dihubungkan saat rilis Play Console. Gunakan tombol simulasi dev di bawah untuk uji fitur Pro sekarang.',
-        'Google Play Billing hook ready for Play Console release. Use the Dev Simulation button below to test Pro features right now.',
+        'Pembelian Pro Pass diproses melalui Google Play Billing / App Store. Coba lagi saat koneksi tersedia.',
+        'Pro Pass purchases are processed via Google Play Billing / App Store. Please try again when connected.',
       );
   String get proProductPending => t(
         'Produk Pro Pass (garagelog_pro_pass) belum aktif di Play Console. Aktifkan di Play Console terlebih dahulu.',
@@ -209,22 +222,13 @@ class AppStrings {
       );
   String get privacyAdsTitle => t('Iklan Google AdMob', 'Google AdMob Advertising');
   String get privacyAdsBody => t(
-        'Versi gratis menampilkan iklan Banner & Native dari Google AdMob (dapat menggunakan Advertising ID). Pemilik Pro Pass bebas iklan.',
-        'The free version shows Banner & Native ads via Google AdMob (which may use Advertising ID). Pro Pass removes all ads.',
+        'Versi gratis menampilkan iklan Banner, Native & Interstitial dari Google AdMob (dapat menggunakan Advertising ID). Pemilik Pro Pass bebas iklan.',
+        'The free version shows Banner, Native & Interstitial ads via Google AdMob (which may use Advertising ID). Pro Pass removes all ads.',
       );
   String get privacyBillingTitle => t('Pembelian Pro Pass', 'Pro Pass Purchases');
   String get privacyBillingBody => t(
         'Pembayaran Pro Pass diproses aman melalui Google Play Billing / Apple App Store. Kami tidak menyimpan data kartu pembayaran Anda.',
         'Pro Pass purchases are processed securely by Google Play Billing / Apple App Store. We never store payment credentials.',
-      );
-  String get privacyContactLabel => t('Kontak Developer', 'Developer Contact');
-  String get proDevActivate => t(
-        'Simulasi Dev: Aktifkan Pro Pass',
-        'Dev Simulation: Unlock Pro Pass',
-      );
-  String get proDevDeactivate => t(
-        'Simulasi Dev: Kembali ke Gratis',
-        'Dev Simulation: Revert to Free',
       );
   String get proUnlockedBanner => t(
         'Pro Pass Aktif — Kendaraan & Stok Tanpa Batas',
@@ -264,8 +268,8 @@ class AppStrings {
         'No garage parts or tools tracked yet.',
       );
   String get proStockLimitNote => t(
-        'Paket Gratis mendukung hingga 5 item stok/alat. Buka Pro Pass untuk inventaris garasi tanpa batas.',
-        'Free plan includes up to 5 stock/tool items. Unlock Pro Pass for unlimited garage inventory.',
+        'Paket Gratis mendukung hingga 10 item stok/alat. Buka Pro Pass untuk inventaris garasi tanpa batas.',
+        'Free plan includes up to 10 stock/tool items. Unlock Pro Pass for unlimited garage inventory.',
       );
   String get useFromStockTitle => t(
         'Pakai dari Stok Garasi (Opsional)',
@@ -357,15 +361,14 @@ class AppStrings {
         'Receipt photo attached, but text was unclear. Please fill in manually.',
       );
   String get scanWebHint => t(
-        'Foto nota terlampir! OCR otomatis berjalan native di Android/iOS. Di Chrome, gunakan "Tempel Teks Nota" untuk uji parser otomatis.',
-        'Receipt photo attached! Native OCR runs on Android/iOS. On Chrome, use "Paste Receipt Text" to try auto-parsing.',
+        'Foto nota terlampir. Silakan cek atau lengkapi detail servis secara manual.',
+        'Receipt photo attached. Please review or complete service details manually.',
       );
   String get pasteReceiptDialogTitle => t('Tempel Teks Nota Bengkel', 'Paste Workshop Receipt Text');
   String get pasteReceiptHint => t(
-        'Tempel teks nota/struk bengkel di sini, atau klik "Isi Contoh Nota" untuk mencoba...',
-        'Paste workshop receipt text here, or tap "Load Sample" to try...',
+        'Tempel teks nota/struk bengkel di sini...',
+        'Paste workshop receipt text here...',
       );
-  String get loadSampleReceipt => t('Isi Contoh Nota', 'Load Sample');
   String get parseReceiptNow => t('Ekstrak Otomatis', 'Auto-Fill Form');
   String get receiptAttachedBadge => t('Foto Nota', 'Receipt');
   String get viewReceiptPhoto => t('Lihat Foto Nota', 'View Receipt Photo');
@@ -395,17 +398,7 @@ class AppStrings {
         'Otomatis ingatkan H-14 & H-3 Pajak STNK serta H-3 jadwal servis (100% offline)',
         'Auto-alerts 14d & 3d before STNK tax and 3d before scheduled service (100% offline)',
       );
-  String get testNotificationBtn => t('Tes Kirim Push Notification', 'Test Push Notification');
   String get notifScheduledSuffix => t('pengingat terjadwal', 'reminders scheduled');
-  String get notifSentNative => t(
-        'Push notification terkirim ke status bar HP Anda!',
-        'Push notification sent to your device!',
-      );
-  String get notifPreviewHint => t(
-        'Preview Push Notification (mode native aktif otomatis saat di-install di Android/iOS)',
-        'Push Notification preview (native OS alerts run when installed on Android/iOS)',
-      );
-  String get notifNowLabel => t('sekarang', 'now');
 
   // Validation
   String get requiredField => t('Wajib diisi', 'Required');

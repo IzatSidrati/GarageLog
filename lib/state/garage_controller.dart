@@ -17,7 +17,8 @@ import '../services/reminder_notification_service.dart';
 class GarageController extends ChangeNotifier {
   GarageController({SharedPreferences? prefs}) : _prefs = prefs;
 
-  static const int freeInventoryLimit = 5;
+  static const int freeVehicleLimit = 2;
+  static const int freeInventoryLimit = 10;
 
   static const _kInitialized = 'garagelog_initialized_v1';
   static const _kSetupCompleted = 'garagelog_setup_completed_v1';
@@ -65,7 +66,8 @@ class GarageController extends ChangeNotifier {
   bool get isProUnlocked => _isProUnlocked;
   AppStrings get strings => AppStrings(_language, _currency);
 
-  bool get canAddMoreVehicles => _isProUnlocked || _vehicles.isEmpty;
+  bool get canAddMoreVehicles =>
+      _isProUnlocked || _vehicles.length < freeVehicleLimit;
   bool get canAddMoreInventory =>
       _isProUnlocked || _inventoryItems.length < freeInventoryLimit;
 
@@ -499,8 +501,90 @@ class GarageController extends ChangeNotifier {
     return true;
   }
 
-  Future<void> updateVehicle(Vehicle updated) async {
+  Future<void> updateVehicle(
+    Vehicle updated, {
+    DateTime? now,
+    bool createBaselinesOnTypeChange = true,
+  }) async {
+    Vehicle? existing;
+    for (final v in _vehicles) {
+      if (v.id == updated.id) {
+        existing = v;
+        break;
+      }
+    }
+
+    final typeChanged = existing != null && existing.type != updated.type;
     _vehicles = _vehicles.map((v) => v.id == updated.id ? updated : v).toList();
+
+    if (typeChanged) {
+      // Reset all fuel & service records belonging to this vehicle
+      _fuelEntries =
+          _fuelEntries.where((f) => f.vehicleId != updated.id).toList();
+      _serviceEntries =
+          _serviceEntries.where((s) => s.vehicleId != updated.id).toList();
+
+      // Update default master intervals to match the new vehicle type
+      final typeDefaults = GarageMasterProfile.defaultsFor(
+        updated.type,
+        defaultFuelType: _masterProfile.defaultFuelType,
+      );
+      if (_vehicles.length == 1 || _selectedVehicleId == updated.id) {
+        _masterProfile = _masterProfile.copyWith(
+          oilIntervalKm: typeDefaults.oilIntervalKm,
+          oilIntervalMonths: typeDefaults.oilIntervalMonths,
+          routineIntervalKm: typeDefaults.routineIntervalKm,
+          routineIntervalMonths: typeDefaults.routineIntervalMonths,
+          brakesIntervalKm: typeDefaults.brakesIntervalKm,
+          brakesIntervalMonths: typeDefaults.brakesIntervalMonths,
+        );
+      }
+
+      if (createBaselinesOnTypeChange) {
+        final today = now ?? DateTime.now();
+        final s = strings;
+        final baselines = [
+          ServiceEntry(
+            id: '${_newId('srv')}_oil',
+            vehicleId: updated.id,
+            date: today,
+            odometerKm: updated.odometerKm,
+            category: ServiceCategory.oil,
+            title: '${s.initialBaselineTitle} — ${s.catOil}',
+            cost: 0,
+            workshop: _masterProfile.defaultWorkshop,
+            nextIntervalKm: typeDefaults.oilIntervalKm,
+            nextIntervalMonths: typeDefaults.oilIntervalMonths,
+          ),
+          ServiceEntry(
+            id: '${_newId('srv')}_routine',
+            vehicleId: updated.id,
+            date: today,
+            odometerKm: updated.odometerKm,
+            category: ServiceCategory.routine,
+            title: '${s.initialBaselineTitle} — ${s.catRoutine}',
+            cost: 0,
+            workshop: _masterProfile.defaultWorkshop,
+            nextIntervalKm: typeDefaults.routineIntervalKm,
+            nextIntervalMonths: typeDefaults.routineIntervalMonths,
+          ),
+          ServiceEntry(
+            id: '${_newId('srv')}_brakes',
+            vehicleId: updated.id,
+            date: today,
+            odometerKm: updated.odometerKm,
+            category: ServiceCategory.brakesTires,
+            title: '${s.initialBaselineTitle} — ${s.catBrakesTires}',
+            cost: 0,
+            workshop: _masterProfile.defaultWorkshop,
+            nextIntervalKm: typeDefaults.brakesIntervalKm,
+            nextIntervalMonths: typeDefaults.brakesIntervalMonths,
+          ),
+        ];
+        _serviceEntries = [..._serviceEntries, ...baselines];
+      }
+    }
+
     await _persistAll();
     notifyListeners();
   }

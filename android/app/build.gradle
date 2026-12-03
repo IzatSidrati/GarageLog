@@ -13,9 +13,9 @@ if (hasReleaseKeystore) {
 }
 
 android {
-    namespace = "com.garagelog.app.garage_log"
-    compileSdk = 35
-    ndkVersion = flutter.ndkVersion
+    namespace = "id.garagelog.app"
+    compileSdk = 36
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -28,9 +28,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.garagelog.app"
+        applicationId = "id.garagelog.app"
         minSdk = 23
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -40,7 +40,7 @@ android {
             release {
                 keyAlias keystoreProperties['keyAlias']
                 keyPassword keystoreProperties['keyPassword']
-                storeFile file(keystoreProperties['storeFile'])
+                storeFile rootProject.file(keystoreProperties['storeFile'])
                 storePassword keystoreProperties['storePassword']
             }
         }

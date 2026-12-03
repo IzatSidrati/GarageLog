@@ -4,6 +4,12 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      use_test_ads:
+        description: 'Use Google Official Test Ads (for iPhone/Android ad preview testing)'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   build-ios-ipa:
@@ -34,7 +40,7 @@ jobs:
           pod install --repo-update
 
       - name: Build iOS release (no codesign)
-        run: flutter build ios --release --no-codesign
+        run: flutter build ios --release --no-codesign --dart-define=USE_TEST_ADS=${{ inputs.use_test_ads == true && 'true' || 'false' }}
 
       - name: Package GarageLog-iOS-unsigned.ipa
         run: |
@@ -73,11 +79,33 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      - name: Configure Play Store Release Signing (if secrets provided)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload-keystore.jks
+            KEY_ALIAS="${ANDROID_KEY_ALIAS:-upload}"
+            cat <<EOF > android/key.properties
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+            keytool -list -keystore android/upload-keystore.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$KEY_ALIAS"
+            echo "Play Store release signing configured successfully."
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set — building with debug signing (cannot be uploaded to Play Store until signing secrets are added)."
+          fi
+
       - name: Build Android Release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=USE_TEST_ADS=${{ inputs.use_test_ads == true && 'true' || 'false' }}
 
       - name: Build Android Release AppBundle (AAB)
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --dart-define=USE_TEST_ADS=false
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4

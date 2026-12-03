@@ -137,6 +137,41 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
                   ),
                 ],
               ),
+              if (isEdit && widget.editingVehicle!.type != _type) ...[
+                const SizedBox(height: 10),
+                Container(
+                  key: const Key('vehicle_type_change_warning'),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.amber.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.amber.withOpacity(0.45),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.warning_amber_rounded,
+                        color: AppColors.amber,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          s.vehicleTypeChangeWarning,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.textPrimary,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 14),
               TextFormField(
                 controller: _nameController,
@@ -292,6 +327,53 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
     final odo = int.parse(_odoController.text.trim());
     final existing = widget.editingVehicle;
     if (existing != null) {
+      if (existing.type != _type) {
+        final s = widget.controller.strings;
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: const BorderSide(color: AppColors.border),
+            ),
+            title: Row(
+              children: [
+                Expanded(child: Text(s.vehicleTypeChangeDialogTitle)),
+                IconButton(
+                  key: const Key('dialog_close_btn'),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  tooltip: s.close,
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.textSecondary,
+                    size: 20,
+                  ),
+                ),
+              ],
+            ),
+            content: Text(s.vehicleTypeChangeDialogBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(s.cancel),
+              ),
+              ElevatedButton(
+                key: const Key('confirm_type_reset_btn'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.racingOrange,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: Text(s.confirmResetAndSave),
+              ),
+            ],
+          ),
+        );
+        if (confirmed != true || !mounted) return;
+      }
+
       await widget.controller.updateVehicle(
         existing.copyWith(
           name: _nameController.text.trim(),

@@ -127,24 +127,6 @@ Future<void> showAboutPrivacySheet({
               s.privacyBillingTitle,
               s.privacyBillingBody,
             ),
-            const SizedBox(height: 14),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceElevated,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Text(
-                '${s.privacyContactLabel}: izatsidrati@gmail.com',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.brandNavy,
-                ),
-              ),
-            ),
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,

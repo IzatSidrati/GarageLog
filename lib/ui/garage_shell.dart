@@ -12,7 +12,6 @@ import 'tabs/garage_tab.dart';
 import 'tabs/service_tab.dart';
 import 'widgets/ad_banner_widget.dart';
 import 'widgets/branded_splash_screen.dart';
-import 'widgets/push_notification_banner.dart';
 
 class GarageShell extends StatefulWidget {
   const GarageShell({
@@ -177,36 +176,6 @@ class _GarageShellState extends State<GarageShell> {
               ],
             ),
             actions: [
-              // Quick Push Notification Test / Alert Preview button
-              IconButton(
-                key: const Key('appbar_test_notif_btn'),
-                tooltip: s.testNotificationBtn,
-                visualDensity: VisualDensity.compact,
-                onPressed: () async {
-                  final res = await ctrl.triggerTestReminderNotification();
-                  if (context.mounted) {
-                    showInAppPushBanner(
-                      context: context,
-                      title: res.title,
-                      body: res.body,
-                      timeLabel: s.notifNowLabel,
-                      footerHint: res.nativeDelivered
-                          ? s.notifSentNative
-                          : s.notifPreviewHint,
-                    );
-                  }
-                },
-                icon: Icon(
-                  ctrl.notificationsEnabled
-                      ? Icons.notifications_active_outlined
-                      : Icons.notifications_off_outlined,
-                  color: ctrl.notificationsEnabled
-                      ? AppColors.racingOrange
-                      : AppColors.textMuted,
-                  size: 21,
-                ),
-              ),
-              const SizedBox(width: 4),
               // Quick Language Toggle (ID / EN)
               _QuickTogglePill(
                 key: const Key('lang_toggle_button'),

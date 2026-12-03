@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_strings.dart';
 import '../../models/health_status.dart';
 import '../../models/service_entry.dart';
+import '../../services/interstitial_ad_service.dart';
 import '../../state/garage_controller.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/ad_native_widget.dart';
@@ -106,11 +107,19 @@ class ServiceTab extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       key: const Key('export_service_book_btn'),
-                      onPressed: () => showServiceBookExportSheet(
-                        context: context,
-                        controller: controller,
-                        vehicle: vehicle,
-                      ),
+                      onPressed: () async {
+                        await showServiceBookExportSheet(
+                          context: context,
+                          controller: controller,
+                          vehicle: vehicle,
+                        );
+                        if (context.mounted) {
+                          await InterstitialAdService.onExportOrBackup(
+                            context: context,
+                            isProUnlocked: controller.isProUnlocked,
+                          );
+                        }
+                      },
                       icon: const Icon(Icons.copy_all_rounded, size: 18),
                       label: Text(s.copyToClipboard),
                     ),
@@ -128,6 +137,10 @@ class ServiceTab extends StatelessWidget {
                         if (saved && context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text(s.serviceSaved)),
+                          );
+                          await InterstitialAdService.onRecordSaved(
+                            context: context,
+                            isProUnlocked: controller.isProUnlocked,
                           );
                         }
                       },

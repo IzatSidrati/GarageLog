@@ -20,10 +20,11 @@ Future<void> showServiceBookExportSheet({
     builder: (ctx) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Center(
               child: Container(
                 width: 40,
@@ -128,7 +129,8 @@ Future<void> showServiceBookExportSheet({
                 ),
               ],
             ),
-          ],
+            ],
+          ),
         ),
       );
     },

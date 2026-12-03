@@ -253,7 +253,7 @@ class _FirstRunSetupScreenState extends State<FirstRunSetupScreen> {
                       controller: _garageNameCtrl,
                       decoration: InputDecoration(
                         labelText: s.garageNameLabel,
-                        hintText: s.t('Contoh: Garasi Izat', 'e.g. Alex Garage'),
+                        hintText: s.t('Contoh: Garasi Utama', 'e.g. Main Garage'),
                         prefixIcon: const Icon(Icons.home_repair_service_outlined,
                             size: 20),
                       ),

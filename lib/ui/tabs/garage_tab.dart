@@ -6,11 +6,9 @@ import '../../models/vehicle.dart';
 import '../../state/garage_controller.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/about_privacy_sheet.dart';
-import '../widgets/backup_restore_sheet.dart';
 import '../widgets/inventory_form_sheet.dart';
 import '../widgets/master_profile_sheet.dart';
 import '../widgets/pro_pass_modal.dart';
-import '../widgets/push_notification_banner.dart';
 import '../widgets/vehicle_form_sheet.dart';
 
 class GarageTab extends StatefulWidget {
@@ -257,33 +255,6 @@ class _GarageTabState extends State<GarageTab> {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  key: const Key('test_notification_btn'),
-                  onPressed: () async {
-                    final res = await ctrl.triggerTestReminderNotification();
-                    if (context.mounted) {
-                      showInAppPushBanner(
-                        context: context,
-                        title: res.title,
-                        body: res.body,
-                        timeLabel: s.notifNowLabel,
-                        footerHint: res.nativeDelivered
-                            ? s.notifSentNative
-                            : s.notifPreviewHint,
-                      );
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brandNavy,
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.notifications_active_rounded, size: 18),
-                  label: Text(s.testNotificationBtn),
-                ),
-              ),
               const Divider(height: 22),
               SizedBox(
                 width: double.infinity,
@@ -302,24 +273,6 @@ class _GarageTabState extends State<GarageTab> {
                   },
                   icon: const Icon(Icons.tune_rounded, size: 18),
                   label: Text(s.editMasterData),
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  key: const Key('open_backup_restore_btn'),
-                  onPressed: () => showBackupRestoreSheet(
-                    context: context,
-                    controller: ctrl,
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceElevated,
-                    foregroundColor: AppColors.sky,
-                    side: BorderSide(color: AppColors.sky.withOpacity(0.45)),
-                  ),
-                  icon: const Icon(Icons.save_alt_rounded, size: 18),
-                  label: Text(s.backupRestoreTitle),
                 ),
               ),
               const SizedBox(height: 10),
@@ -967,7 +920,7 @@ class _GarageTabState extends State<GarageTab> {
         ],
       ),
     );
-    nameCtrl.dispose();
+    Future<void>.delayed(const Duration(milliseconds: 300), nameCtrl.dispose);
   }
 
   Future<void> _confirmDeleteVehicle(

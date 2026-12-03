@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import 'interstitial_ad_service.dart';
+
 class AdService {
   const AdService._();
 
@@ -13,6 +15,7 @@ class AdService {
     try {
       await MobileAds.instance.initialize();
       _initialized = true;
+      InterstitialAdService.preload();
     } catch (_) {
       // Offline or unsupported environment: fail silently without blocking app startup.
     }

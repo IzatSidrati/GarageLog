@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../services/interstitial_ad_service.dart';
 import '../../state/garage_controller.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/fuel_trend_chart.dart';
@@ -101,6 +102,10 @@ class FuelTab extends StatelessWidget {
                   if (saved && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(s.fuelSaved)),
+                    );
+                    await InterstitialAdService.onRecordSaved(
+                      context: context,
+                      isProUnlocked: controller.isProUnlocked,
                     );
                   }
                 },

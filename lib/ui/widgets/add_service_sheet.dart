@@ -236,88 +236,10 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
 
   Future<void> _showSmartPasteDialog() async {
     final s = widget.controller.strings;
-    final textCtrl = TextEditingController();
-
-    final sampleText = s.isId
-        ? 'AHASS MOTOR MANDIRI\n'
-            'Jl. Raya Utama No. 12\n'
-            'KM : ${widget.vehicle.odometerKm + 120}\n'
-            '1. Oli Mesin SPX2 0.8L   Rp 68.000\n'
-            '2. Servis CVT & Roller   Rp 95.000\n'
-            'GRAND TOTAL              Rp 163.000\n'
-        : 'PRECISION AUTO CARE\n'
-            'ODO: ${widget.vehicle.odometerKm + 120} km\n'
-            '1. Synthetic Oil Change  \$45.00\n'
-            '2. Brake Pad Inspection  \$20.00\n'
-            'GRAND TOTAL              \$65.00\n';
-
     final raw = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.border),
-        ),
-        title: Row(
-          children: [
-            Expanded(
-              child: Text(
-                s.pasteReceiptDialogTitle,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-              ),
-            ),
-            IconButton(
-              key: const Key('dialog_close_btn'),
-              visualDensity: VisualDensity.compact,
-              onPressed: () => Navigator.of(ctx).pop(),
-              tooltip: s.close,
-              icon: const Icon(
-                Icons.close_rounded,
-                color: AppColors.textSecondary,
-                size: 20,
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextField(
-              key: const Key('paste_receipt_text_field'),
-              controller: textCtrl,
-              maxLines: 6,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 11.5),
-              decoration: InputDecoration(hintText: s.pasteReceiptHint),
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                key: const Key('load_sample_receipt_btn'),
-                onPressed: () => textCtrl.text = sampleText,
-                icon: const Icon(Icons.auto_awesome_rounded, size: 16),
-                label: Text(s.loadSampleReceipt),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(s.cancel),
-          ),
-          ElevatedButton.icon(
-            key: const Key('parse_receipt_submit_btn'),
-            onPressed: () => Navigator.of(ctx).pop(textCtrl.text),
-            icon: const Icon(Icons.document_scanner_rounded, size: 17),
-            label: Text(s.parseReceiptNow),
-          ),
-        ],
-      ),
+      builder: (ctx) => _SmartPasteReceiptDialog(strings: s),
     );
-    textCtrl.dispose();
 
     if (raw != null && raw.trim().isNotEmpty && mounted) {
       _applyParsedReceipt(raw);
@@ -962,5 +884,77 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
     if (mounted) {
       Navigator.of(context).pop(true);
     }
+  }
+}
+
+class _SmartPasteReceiptDialog extends StatefulWidget {
+  const _SmartPasteReceiptDialog({required this.strings});
+
+  final AppStrings strings;
+
+  @override
+  State<_SmartPasteReceiptDialog> createState() =>
+      _SmartPasteReceiptDialogState();
+}
+
+class _SmartPasteReceiptDialogState extends State<_SmartPasteReceiptDialog> {
+  final _textCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _textCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.strings;
+    return AlertDialog(
+      backgroundColor: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      title: Row(
+        children: [
+          Expanded(
+            child: Text(
+              s.pasteReceiptDialogTitle,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+          ),
+          IconButton(
+            key: const Key('dialog_close_btn'),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => Navigator.of(context).pop(),
+            tooltip: s.close,
+            icon: const Icon(
+              Icons.close_rounded,
+              color: AppColors.textSecondary,
+              size: 20,
+            ),
+          ),
+        ],
+      ),
+      content: TextField(
+        key: const Key('paste_receipt_text_field'),
+        controller: _textCtrl,
+        maxLines: 6,
+        style: const TextStyle(fontFamily: 'monospace', fontSize: 11.5),
+        decoration: InputDecoration(hintText: s.pasteReceiptHint),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(s.cancel),
+        ),
+        ElevatedButton.icon(
+          key: const Key('parse_receipt_submit_btn'),
+          onPressed: () => Navigator.of(context).pop(_textCtrl.text),
+          icon: const Icon(Icons.document_scanner_rounded, size: 17),
+          label: Text(s.parseReceiptNow),
+        ),
+      ],
+    );
   }
 }
