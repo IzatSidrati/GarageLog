@@ -50,6 +50,7 @@ android {
         release {
             // Automatically uses release upload keystore when android/key.properties is present.
             signingConfig = hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
