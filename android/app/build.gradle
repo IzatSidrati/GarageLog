@@ -15,7 +15,7 @@ if (hasReleaseKeystore) {
 android {
     namespace = "id.garagelog.app"
     compileSdk = 36
-    ndkVersion = "27.0.12077973"
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -51,6 +51,9 @@ android {
             // Automatically uses release upload keystore when android/key.properties is present.
             signingConfig = hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            ndk {
+                debugSymbolLevel = 'SYMBOL_TABLE'
+            }
         }
     }
 }
