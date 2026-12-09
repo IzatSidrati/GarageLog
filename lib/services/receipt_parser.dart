@@ -307,11 +307,19 @@ class ReceiptParser {
 
   static List<double> _extractMoneyValues(String line, AppCurrency currency) {
     final results = <double>[];
-    final hasDollar = line.contains('\$');
-    final hasRp = RegExp(r'\b(?:rp|idr)\b', caseSensitive: false).hasMatch(line);
+    final hasDecimalCurrencySymbol = RegExp(
+      r'(?:S\$|A\$|\$|€|£|RM\b|฿|₱)',
+      caseSensitive: false,
+    ).hasMatch(line);
+    final hasRp = RegExp(r'\b(?:rp|idr|vnd)\b|₫', caseSensitive: false)
+        .hasMatch(line);
+    final treatAsDecimal =
+        hasDecimalCurrencySymbol || (!hasRp && !currency.zeroDecimal);
 
-    final numRegex = RegExp(r'(?:rp\.?\s*|\$\s*)?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:\.\d{1,2})?)',
-        caseSensitive: false);
+    final numRegex = RegExp(
+      r'(?:rp\.?\s*|rm\s*|s\$\s*|a\$\s*|[\$€£¥฿₱₫]\s*)?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:\.\d{1,2})?)',
+      caseSensitive: false,
+    );
 
     for (final m in numRegex.allMatches(line)) {
       final raw = m.group(1)!;
@@ -321,13 +329,13 @@ class ReceiptParser {
 
       final parsed = _parseMoneyToken(
         raw,
-        treatAsUsd: hasDollar || (!hasRp && currency == AppCurrency.usd),
+        treatAsUsd: treatAsDecimal,
       );
       if (parsed == null) continue;
 
-      // Filter unrealistic tiny integers unless USD
-      if (hasDollar || (!hasRp && currency == AppCurrency.usd)) {
-        if (parsed >= 1.0 && parsed <= 100000) results.add(parsed);
+      // Filter unrealistic tiny integers for high-denomination zero-decimal currencies
+      if (treatAsDecimal || currency == AppCurrency.jpy) {
+        if (parsed >= 1.0 && parsed <= 5000000) results.add(parsed);
       } else {
         if (parsed >= 5000 && parsed <= 500000000) results.add(parsed);
       }

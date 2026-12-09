@@ -230,10 +230,8 @@ class _InventoryFormSheetState extends State<_InventoryFormSheet> {
                         ),
                         decoration: InputDecoration(
                           labelText:
-                              '${s.unitPriceLabel} (${s.currency == AppCurrency.idr ? 'Rp' : '\$'})',
-                          hintText: s.currency == AppCurrency.idr
-                              ? '65000'
-                              : '12.00',
+                              '${s.unitPriceLabel} (${s.currency.symbol})',
+                          hintText: s.currency.sampleItemPriceHint,
                         ),
                       ),
                     ),

@@ -7,6 +7,7 @@ import '../../models/vehicle.dart';
 import '../../state/garage_controller.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/input_formatters.dart';
+import '../widgets/locale_picker_sheets.dart';
 
 class FirstRunSetupScreen extends StatefulWidget {
   const FirstRunSetupScreen({
@@ -185,9 +186,12 @@ class _FirstRunSetupScreenState extends State<FirstRunSetupScreen> {
                   ),
                   _quickPill(
                     key: const Key('setup_lang_toggle'),
-                    label: ctrl.language == AppLanguage.id ? 'ID' : 'EN',
+                    label: ctrl.language.shortCode,
                     accent: AppColors.racingOrange,
-                    onTap: ctrl.toggleLanguage,
+                    onTap: () => showLanguagePickerSheet(
+                      context: context,
+                      controller: ctrl,
+                    ),
                   ),
                 ],
               ),
@@ -268,22 +272,61 @@ class _FirstRunSetupScreenState extends State<FirstRunSetupScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<AppCurrency>(
-                        key: const Key('setup_currency_selector'),
-                        segments: const [
-                          ButtonSegment(
-                            value: AppCurrency.idr,
-                            label: Text('Rupiah (Rp)'),
-                          ),
-                          ButtonSegment(
-                            value: AppCurrency.usd,
-                            label: Text('Dollar (\$)'),
-                          ),
-                        ],
-                        selected: {ctrl.currency},
-                        onSelectionChanged: (set) => ctrl.setCurrency(set.first),
+                    InkWell(
+                      key: const Key('setup_currency_selector'),
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => showCurrencyPickerSheet(
+                        context: context,
+                        controller: ctrl,
+                      ),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceElevated,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.racingOrange.withOpacity(0.14),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                ctrl.currency.symbol,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.racingOrange,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                '${ctrl.currency.code} • ${ctrl.currency.displayName}',
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: AppColors.textSecondary,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),

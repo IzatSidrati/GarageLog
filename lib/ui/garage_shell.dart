@@ -12,6 +12,7 @@ import 'tabs/garage_tab.dart';
 import 'tabs/service_tab.dart';
 import 'widgets/ad_banner_widget.dart';
 import 'widgets/branded_splash_screen.dart';
+import 'widgets/locale_picker_sheets.dart';
 
 class GarageShell extends StatefulWidget {
   const GarageShell({
@@ -176,11 +177,14 @@ class _GarageShellState extends State<GarageShell> {
               ],
             ),
             actions: [
-              // Quick Language Toggle (ID / EN)
+              // Quick Language Picker (7 languages)
               _QuickTogglePill(
                 key: const Key('lang_toggle_button'),
-                label: ctrl.language == AppLanguage.id ? 'ID' : 'EN',
-                onTap: ctrl.toggleLanguage,
+                label: ctrl.language.shortCode,
+                onTap: () => showLanguagePickerSheet(
+                  context: context,
+                  controller: ctrl,
+                ),
                 accent: AppColors.racingOrange,
               ),
               const SizedBox(width: 12),
@@ -314,13 +318,24 @@ class _QuickTogglePill extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: accent.withOpacity(0.45)),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: accent,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: accent,
+              ),
+            ),
+            const SizedBox(width: 2),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 15,
+              color: accent,
+            ),
+          ],
         ),
       ),
     );

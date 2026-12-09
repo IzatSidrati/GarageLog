@@ -210,9 +210,7 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
         _titleController.text = parsed.title;
       }
       if (parsed.totalCost != null && parsed.totalCost! > 0) {
-        _costController.text = s.currency == AppCurrency.idr
-            ? parsed.totalCost!.round().toString()
-            : parsed.totalCost!.toStringAsFixed(2);
+        _costController.text = s.formatEditableAmount(parsed.totalCost!);
         _costManuallyEdited = true;
       }
       if (parsed.workshop != null && parsed.workshop!.isNotEmpty) {
@@ -599,10 +597,8 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
                         labelText:
-                            '${s.totalCostLabel} (${s.currency == AppCurrency.idr ? 'Rp' : '\$'})',
-                        hintText: s.currency == AppCurrency.idr
-                            ? '120000'
-                            : '45.00',
+                            '${s.totalCostLabel} (${s.currency.symbol})',
+                        hintText: s.currency.sampleServiceCostHint,
                         prefixIcon:
                             const Icon(Icons.payments_outlined, size: 20),
                       ),

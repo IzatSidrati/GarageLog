@@ -278,10 +278,8 @@ class _QuickFuelSheetState extends State<_QuickFuelSheet> {
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
                         labelText:
-                            '${s.totalCostLabel} (${s.currency == AppCurrency.idr ? 'Rp' : '\$'})',
-                        hintText: s.currency == AppCurrency.idr
-                            ? '60000'
-                            : '15.00',
+                            '${s.totalCostLabel} (${s.currency.symbol})',
+                        hintText: s.currency.sampleFuelCostHint,
                         prefixIcon: const Icon(Icons.payments_outlined, size: 20),
                       ),
                       onChanged: (_) => setState(() {}),

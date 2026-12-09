@@ -832,8 +832,10 @@ GRAND TOTAL                \$155.50
       await tester.pumpAndSettle();
       expect(find.text('Rp 355.000'), findsWidgets);
 
-      // Quick toggle to English
+      // Open language picker and switch to English
       await tester.tap(find.byKey(const Key('lang_toggle_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('lang_option_en')));
       await tester.pumpAndSettle();
       expect(find.text('Expense Summary'), findsOneWidget);
       expect(find.text('Fuel Spend'), findsOneWidget);

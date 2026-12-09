@@ -1,6 +1,281 @@
-enum AppLanguage { id, en }
+import 'translations_extra.dart';
 
-enum AppCurrency { idr, usd }
+enum AppLanguage { id, en, ms, es, ja, th, vi }
+
+enum AppCurrency { idr, usd, myr, sgd, eur, gbp, jpy, aud, thb, php, vnd }
+
+extension AppLanguageMeta on AppLanguage {
+  String get shortCode {
+    switch (this) {
+      case AppLanguage.id:
+        return 'ID';
+      case AppLanguage.en:
+        return 'EN';
+      case AppLanguage.ms:
+        return 'MS';
+      case AppLanguage.es:
+        return 'ES';
+      case AppLanguage.ja:
+        return 'JA';
+      case AppLanguage.th:
+        return 'TH';
+      case AppLanguage.vi:
+        return 'VI';
+    }
+  }
+
+  String get nativeName {
+    switch (this) {
+      case AppLanguage.id:
+        return 'Bahasa Indonesia';
+      case AppLanguage.en:
+        return 'English';
+      case AppLanguage.ms:
+        return 'Bahasa Melayu';
+      case AppLanguage.es:
+        return 'Español';
+      case AppLanguage.ja:
+        return '日本語';
+      case AppLanguage.th:
+        return 'ภาษาไทย';
+      case AppLanguage.vi:
+        return 'Tiếng Việt';
+    }
+  }
+
+  String get englishName {
+    switch (this) {
+      case AppLanguage.id:
+        return 'Indonesian';
+      case AppLanguage.en:
+        return 'English';
+      case AppLanguage.ms:
+        return 'Malay';
+      case AppLanguage.es:
+        return 'Spanish';
+      case AppLanguage.ja:
+        return 'Japanese';
+      case AppLanguage.th:
+        return 'Thai';
+      case AppLanguage.vi:
+        return 'Vietnamese';
+    }
+  }
+
+  String get flag {
+    switch (this) {
+      case AppLanguage.id:
+        return '🇮🇩';
+      case AppLanguage.en:
+        return '🇺🇸';
+      case AppLanguage.ms:
+        return '🇲🇾';
+      case AppLanguage.es:
+        return '🇪🇸';
+      case AppLanguage.ja:
+        return '🇯🇵';
+      case AppLanguage.th:
+        return '🇹🇭';
+      case AppLanguage.vi:
+        return '🇻🇳';
+    }
+  }
+}
+
+extension AppCurrencyMeta on AppCurrency {
+  String get code => name.toUpperCase();
+
+  String get symbol {
+    switch (this) {
+      case AppCurrency.idr:
+        return 'Rp';
+      case AppCurrency.usd:
+        return '\$';
+      case AppCurrency.myr:
+        return 'RM';
+      case AppCurrency.sgd:
+        return 'S\$';
+      case AppCurrency.eur:
+        return '€';
+      case AppCurrency.gbp:
+        return '£';
+      case AppCurrency.jpy:
+        return '¥';
+      case AppCurrency.aud:
+        return 'A\$';
+      case AppCurrency.thb:
+        return '฿';
+      case AppCurrency.php:
+        return '₱';
+      case AppCurrency.vnd:
+        return '₫';
+    }
+  }
+
+  String get displayName {
+    switch (this) {
+      case AppCurrency.idr:
+        return 'Indonesian Rupiah';
+      case AppCurrency.usd:
+        return 'US Dollar';
+      case AppCurrency.myr:
+        return 'Malaysian Ringgit';
+      case AppCurrency.sgd:
+        return 'Singapore Dollar';
+      case AppCurrency.eur:
+        return 'Euro';
+      case AppCurrency.gbp:
+        return 'British Pound';
+      case AppCurrency.jpy:
+        return 'Japanese Yen';
+      case AppCurrency.aud:
+        return 'Australian Dollar';
+      case AppCurrency.thb:
+        return 'Thai Baht';
+      case AppCurrency.php:
+        return 'Philippine Peso';
+      case AppCurrency.vnd:
+        return 'Vietnamese Dong';
+    }
+  }
+
+  bool get zeroDecimal {
+    switch (this) {
+      case AppCurrency.idr:
+      case AppCurrency.jpy:
+      case AppCurrency.vnd:
+        return true;
+      case AppCurrency.usd:
+      case AppCurrency.myr:
+      case AppCurrency.sgd:
+      case AppCurrency.eur:
+      case AppCurrency.gbp:
+      case AppCurrency.aud:
+      case AppCurrency.thb:
+      case AppCurrency.php:
+        return false;
+    }
+  }
+
+  bool get usesDotThousands {
+    switch (this) {
+      case AppCurrency.idr:
+      case AppCurrency.eur:
+      case AppCurrency.vnd:
+        return true;
+      case AppCurrency.usd:
+      case AppCurrency.myr:
+      case AppCurrency.sgd:
+      case AppCurrency.gbp:
+      case AppCurrency.jpy:
+      case AppCurrency.aud:
+      case AppCurrency.thb:
+      case AppCurrency.php:
+        return false;
+    }
+  }
+
+  bool get symbolAfter => this == AppCurrency.vnd;
+
+  bool get spaceAfterSymbol =>
+      this == AppCurrency.idr || this == AppCurrency.myr;
+
+  String get sampleFuelCostHint {
+    switch (this) {
+      case AppCurrency.idr:
+        return '55000';
+      case AppCurrency.vnd:
+        return '95000';
+      case AppCurrency.jpy:
+        return '1200';
+      case AppCurrency.thb:
+        return '180';
+      case AppCurrency.php:
+        return '320';
+      case AppCurrency.myr:
+        return '15.00';
+      case AppCurrency.usd:
+      case AppCurrency.sgd:
+      case AppCurrency.eur:
+      case AppCurrency.gbp:
+      case AppCurrency.aud:
+        return '12.50';
+    }
+  }
+
+  String get sampleServiceCostHint {
+    switch (this) {
+      case AppCurrency.idr:
+        return '150000';
+      case AppCurrency.vnd:
+        return '250000';
+      case AppCurrency.jpy:
+        return '4500';
+      case AppCurrency.thb:
+        return '650';
+      case AppCurrency.php:
+        return '1200';
+      case AppCurrency.myr:
+        return '55.00';
+      case AppCurrency.usd:
+      case AppCurrency.sgd:
+      case AppCurrency.eur:
+      case AppCurrency.gbp:
+      case AppCurrency.aud:
+        return '45.00';
+    }
+  }
+
+  String get sampleItemPriceHint {
+    switch (this) {
+      case AppCurrency.idr:
+        return '68000';
+      case AppCurrency.vnd:
+        return '120000';
+      case AppCurrency.jpy:
+        return '2200';
+      case AppCurrency.thb:
+        return '250';
+      case AppCurrency.php:
+        return '450';
+      case AppCurrency.myr:
+        return '28.00';
+      case AppCurrency.usd:
+      case AppCurrency.sgd:
+      case AppCurrency.eur:
+      case AppCurrency.gbp:
+      case AppCurrency.aud:
+        return '18.00';
+    }
+  }
+
+  String get proPriceDisplay {
+    switch (this) {
+      case AppCurrency.idr:
+        return 'Rp 49.000';
+      case AppCurrency.usd:
+        return '\$3.99';
+      case AppCurrency.myr:
+        return 'RM 14.90';
+      case AppCurrency.sgd:
+        return 'S\$4.98';
+      case AppCurrency.eur:
+        return '€3,99';
+      case AppCurrency.gbp:
+        return '£3.49';
+      case AppCurrency.jpy:
+        return '¥600';
+      case AppCurrency.aud:
+        return 'A\$5.99';
+      case AppCurrency.thb:
+        return '฿129.00';
+      case AppCurrency.php:
+        return '₱199.00';
+      case AppCurrency.vnd:
+        return '99.000 ₫';
+    }
+  }
+}
 
 class AppStrings {
   const AppStrings(this.language, this.currency);
@@ -9,14 +284,18 @@ class AppStrings {
   final AppCurrency currency;
 
   String formatEditableAmount(double amount) {
-    return currency == AppCurrency.idr
+    return currency.zeroDecimal
         ? amount.round().toString()
         : amount.toStringAsFixed(2);
   }
 
   bool get isId => language == AppLanguage.id;
 
-  String t(String idText, String enText) => isId ? idText : enText;
+  String t(String idText, String enText) {
+    if (language == AppLanguage.id) return idText;
+    if (language == AppLanguage.en) return enText;
+    return ExtraTranslations.lookup(language.name, enText) ?? enText;
+  }
 
   // Navigation
   String get navDashboard => t('Dashboard', 'Dashboard');
@@ -170,6 +449,8 @@ class AppStrings {
   String get settingsSection => t('Preferensi & Offline Data', 'Preferences & Offline Data');
   String get languageLabel => t('Bahasa Aplikasi', 'App Language');
   String get currencyLabel => t('Mata Uang', 'Currency');
+  String get chooseLanguageTitle => t('Pilih Bahasa', 'Choose Language');
+  String get chooseCurrencyTitle => t('Pilih Mata Uang', 'Choose Currency');
 
   // Pro Pass Modal
   String get proModalTitle => t('Upgrade ke GarageLog Pro Pass', 'Upgrade to GarageLog Pro Pass');
@@ -184,7 +465,7 @@ class AppStrings {
   String get proFeature1 => t('Garasi Motor & Mobil Tanpa Batas', 'Unlimited Motorcycles & Cars');
   String get proFeature2 => t('Stok Sparepart & Peralatan Tanpa Batas', 'Unlimited Garage Stock & Tools');
   String get proFeature3 => t('Bebas Iklan (Ad-Free) & Ekspor Buku Servis', 'Ad-Free Experience & Resale Service Book');
-  String get proPrice => currency == AppCurrency.idr ? 'Rp 49.000' : '\$3.99';
+  String get proPrice => currency.proPriceDisplay;
   String get proBuyCta => t(
         'Beli Pro Pass Sekali Bayar',
         'Buy One-Time Pro Pass',
@@ -407,101 +688,152 @@ class AppStrings {
 
   // Formatting helpers
   String formatKm(int km) {
-    final sep = currency == AppCurrency.idr ? '.' : ',';
+    final sep = currency.usesDotThousands ? '.' : ',';
     return '${_groupInt(km, sep)} km';
   }
 
   String formatNumber(num value, {int decimals = 1}) {
     final fixed = value.toStringAsFixed(decimals);
-    if (currency == AppCurrency.idr) {
+    if (currency.usesDotThousands) {
       return fixed.replaceAll('.', ',');
     }
     return fixed;
   }
 
   String formatCurrency(double amount, {bool allowDecimalsForUsd = true}) {
-    if (currency == AppCurrency.idr) {
-      final rounded = amount.round();
-      final prefix = rounded < 0 ? '-Rp ' : 'Rp ';
-      return '$prefix${_groupInt(rounded.abs(), '.')}';
+    final neg = amount < 0;
+    final absVal = amount.abs();
+    final thouSep = currency.usesDotThousands ? '.' : ',';
+    final decSep = currency.usesDotThousands ? ',' : '.';
+
+    String formattedNumber;
+    if (currency.zeroDecimal) {
+      formattedNumber = _groupInt(absVal.round(), thouSep);
+    } else if ((!allowDecimalsForUsd && absVal >= 100) || absVal >= 1000) {
+      formattedNumber = _groupInt(absVal.round(), thouSep);
     } else {
-      final absVal = amount.abs();
-      final prefix = amount < 0 ? '-\$' : '\$';
-      if (!allowDecimalsForUsd && absVal >= 100) {
-        return '$prefix${_groupInt(absVal.round(), ',')}';
-      }
-      if (absVal >= 1000) {
-        return '$prefix${_groupInt(absVal.round(), ',')}';
-      }
       final parts = absVal.toStringAsFixed(2).split('.');
-      final intPart = _groupInt(int.parse(parts[0]), ',');
-      return '$prefix$intPart.${parts[1]}';
+      final intPart = _groupInt(int.parse(parts[0]), thouSep);
+      formattedNumber = '$intPart$decSep${parts[1]}';
+    }
+
+    final sign = neg ? '-' : '';
+    if (currency.symbolAfter) {
+      return '$sign$formattedNumber ${currency.symbol}';
+    }
+    final spacer = currency.spaceAfterSymbol ? ' ' : '';
+    return '$sign${currency.symbol}$spacer$formattedNumber';
+  }
+
+  List<String> get _monthNames {
+    switch (language) {
+      case AppLanguage.id:
+      case AppLanguage.ms:
+        return const [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'Mei',
+          'Jun',
+          'Jul',
+          'Agu',
+          'Sep',
+          'Okt',
+          'Nov',
+          'Des',
+        ];
+      case AppLanguage.es:
+        return const [
+          'Ene',
+          'Feb',
+          'Mar',
+          'Abr',
+          'May',
+          'Jun',
+          'Jul',
+          'Ago',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dic',
+        ];
+      case AppLanguage.ja:
+        return const [
+          '1月',
+          '2月',
+          '3月',
+          '4月',
+          '5月',
+          '6月',
+          '7月',
+          '8月',
+          '9月',
+          '10月',
+          '11月',
+          '12月',
+        ];
+      case AppLanguage.th:
+        return const [
+          'ม.ค.',
+          'ก.พ.',
+          'มี.ค.',
+          'เม.ย.',
+          'พ.ค.',
+          'มิ.ย.',
+          'ก.ค.',
+          'ส.ค.',
+          'ก.ย.',
+          'ต.ค.',
+          'พ.ย.',
+          'ธ.ค.',
+        ];
+      case AppLanguage.vi:
+        return const [
+          'Th1',
+          'Th2',
+          'Th3',
+          'Th4',
+          'Th5',
+          'Th6',
+          'Th7',
+          'Th8',
+          'Th9',
+          'Th10',
+          'Th11',
+          'Th12',
+        ];
+      case AppLanguage.en:
+        return const [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ];
     }
   }
 
   String formatDate(DateTime date) {
-    const idMonths = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'Mei',
-      'Jun',
-      'Jul',
-      'Agu',
-      'Sep',
-      'Okt',
-      'Nov',
-      'Des',
-    ];
-    const enMonths = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    final m = isId ? idMonths[date.month - 1] : enMonths[date.month - 1];
+    final m = _monthNames[date.month - 1];
+    if (language == AppLanguage.ja) {
+      return '${date.year}年$m${date.day}日';
+    }
     return '${date.day} $m ${date.year}';
   }
 
   String formatShortDate(DateTime date) {
-    const idMonths = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'Mei',
-      'Jun',
-      'Jul',
-      'Agu',
-      'Sep',
-      'Okt',
-      'Nov',
-      'Des',
-    ];
-    const enMonths = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    final m = isId ? idMonths[date.month - 1] : enMonths[date.month - 1];
+    final m = _monthNames[date.month - 1];
+    if (language == AppLanguage.ja) {
+      return '$m${date.day}日';
+    }
     return '${date.day} $m';
   }
 

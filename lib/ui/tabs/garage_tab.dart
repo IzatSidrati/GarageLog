@@ -7,6 +7,7 @@ import '../../state/garage_controller.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/about_privacy_sheet.dart';
 import '../widgets/inventory_form_sheet.dart';
+import '../widgets/locale_picker_sheets.dart';
 import '../widgets/master_profile_sheet.dart';
 import '../widgets/pro_pass_modal.dart';
 import '../widgets/vehicle_form_sheet.dart';
@@ -165,13 +166,43 @@ class _GarageTabState extends State<GarageTab> {
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  SegmentedButton<AppLanguage>(
-                    segments: const [
-                      ButtonSegment(value: AppLanguage.id, label: Text('ID')),
-                      ButtonSegment(value: AppLanguage.en, label: Text('EN')),
-                    ],
-                    selected: {ctrl.language},
-                    onSelectionChanged: (set) => ctrl.setLanguage(set.first),
+                  InkWell(
+                    key: const Key('garage_language_picker'),
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => showLanguagePickerSheet(
+                      context: context,
+                      controller: ctrl,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceElevated,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${ctrl.language.flag} ${ctrl.language.nativeName}',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 18,
+                            color: AppColors.textSecondary,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -187,13 +218,43 @@ class _GarageTabState extends State<GarageTab> {
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  SegmentedButton<AppCurrency>(
-                    segments: const [
-                      ButtonSegment(value: AppCurrency.idr, label: Text('Rp')),
-                      ButtonSegment(value: AppCurrency.usd, label: Text('\$')),
-                    ],
-                    selected: {ctrl.currency},
-                    onSelectionChanged: (set) => ctrl.setCurrency(set.first),
+                  InkWell(
+                    key: const Key('garage_currency_picker'),
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => showCurrencyPickerSheet(
+                      context: context,
+                      controller: ctrl,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceElevated,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${ctrl.currency.symbol} ${ctrl.currency.code}',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 18,
+                            color: AppColors.textSecondary,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
