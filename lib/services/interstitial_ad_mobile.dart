@@ -4,17 +4,13 @@ import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'ad_config.dart';
+import 'interstitial_ad_policy.dart';
 
 class InterstitialAdService {
   const InterstitialAdService._();
 
-  static const Duration _minCooldown = Duration(minutes: 3);
-  static const int _savesBetweenAds = 2;
-
   static InterstitialAd? _interstitialAd;
   static bool _isLoading = false;
-  static DateTime? _lastShownAt;
-  static int _saveCounter = 0;
 
   static bool get _isMobilePlatform => Platform.isAndroid || Platform.isIOS;
 
@@ -46,15 +42,12 @@ class InterstitialAdService {
     required bool isProUnlocked,
   }) async {
     if (isProUnlocked || !_isMobilePlatform) return;
-    _saveCounter++;
-    if (_saveCounter < _savesBetweenAds) {
+    final eligible = await InterstitialAdPolicy.onRecordSaved();
+    if (!eligible) {
       preload();
       return;
     }
-    final shown = await _showIfReady();
-    if (shown) {
-      _saveCounter = 0;
-    }
+    await _showIfReady();
   }
 
   static Future<void> onExportOrBackup({
@@ -62,15 +55,15 @@ class InterstitialAdService {
     required bool isProUnlocked,
   }) async {
     if (isProUnlocked || !_isMobilePlatform) return;
+    final eligible = await InterstitialAdPolicy.canShowForExport();
+    if (!eligible) {
+      preload();
+      return;
+    }
     await _showIfReady();
   }
 
   static Future<bool> _showIfReady() async {
-    final now = DateTime.now();
-    if (_lastShownAt != null && now.difference(_lastShownAt!) < _minCooldown) {
-      return false;
-    }
-
     final ad = _interstitialAd;
     if (ad == null) {
       preload();
@@ -78,7 +71,7 @@ class InterstitialAdService {
     }
 
     _interstitialAd = null;
-    _lastShownAt = now;
+    await InterstitialAdPolicy.markShown();
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (dismissed) {
