@@ -74,7 +74,7 @@ Future<void> showAboutPrivacySheet({
                         ),
                       ),
                       Text(
-                        '${s.appVersionLabel} 1.0.0',
+                        '${s.appVersionLabel} 1.0.1',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
