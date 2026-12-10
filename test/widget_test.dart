@@ -900,7 +900,7 @@ GRAND TOTAL                \$155.50
       await tester.tap(find.byKey(const Key('open_about_privacy_btn')));
       await tester.pumpAndSettle();
       expect(find.text('Google AdMob Advertising'), findsOneWidget);
-      expect(find.textContaining('1.0.0'), findsOneWidget);
+      expect(find.textContaining('1.0.1'), findsOneWidget);
       expect(find.textContaining('izatsidrati@gmail.com'), findsNothing);
     });
 
